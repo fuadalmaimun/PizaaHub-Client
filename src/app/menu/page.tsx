@@ -7,9 +7,55 @@ import FeaturedCard from "@/app/home/FeaturedCard";
 import { authClient } from "@/lib/auth-client";
 import { getMenuItems } from "@/lib/core/menu-items";
 import type { MenuItem } from "@/lib/types/menu";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 function getName(item: MenuItem) {
   return item.itemName ?? item.name ?? "Pizza";
+}
+
+function MenuFilter({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: { value: string; label: string }[];
+}) {
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger
+        aria-label={label}
+        className="h-11 w-full rounded-lg border-white/10 bg-[#0c0e10] px-3 text-sm text-white focus:border-emerald-500 focus:ring-3 focus:ring-emerald-500/20"
+      >
+        <SelectValue placeholder={label} />
+      </SelectTrigger>
+      <SelectContent
+        position="popper"
+        align="start"
+        className="max-h-[min(60dvh,24rem)] w-[var(--radix-select-trigger-width)] overscroll-y-contain border border-white/10 bg-[#111315] text-white"
+        viewportClassName="!h-auto max-h-[min(60dvh,24rem)] touch-pan-y overflow-y-auto overscroll-y-contain"
+      >
+        {options.map((option) => (
+          <SelectItem
+            key={option.value || "all"}
+            value={option.value || "all"}
+            className="min-h-10 cursor-pointer py-2 text-sm focus:bg-white/10 focus:text-white"
+          >
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
 }
 
 export default function MenuItemsPage() {
@@ -51,22 +97,17 @@ export default function MenuItemsPage() {
       ].sort(),
     [items],
   );
-  const locations = useMemo(
-    () =>
-      [
-        ...new Set(items.map((item) => item.location?.trim()).filter(Boolean)),
-      ].sort(),
-    [items],
-  );
-
   const filteredItems = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
+    const normalizedLocation = location.trim().toLowerCase();
     const result = items.filter((item) => {
       const matchesName = getName(item)
         .toLowerCase()
         .includes(normalizedSearch);
       const matchesCategory = !category || item.category === category;
-      const matchesLocation = !location || item.location === location;
+      const matchesLocation = (item.location ?? "")
+        .toLowerCase()
+        .includes(normalizedLocation);
       return matchesName && matchesCategory && matchesLocation;
     });
 
@@ -128,49 +169,36 @@ export default function MenuItemsPage() {
               />
             </label>
 
-            <label>
-              <span className="sr-only">Filter by category</span>
-              <select
-                value={category}
-                onChange={(event) => setCategory(event.target.value)}
-                className="h-11 w-full rounded-lg border border-white/10 bg-[#0c0e10] px-3 text-sm text-white outline-none focus:border-emerald-500 focus:ring-3 focus:ring-emerald-500/20"
-              >
-                <option value="">All categories</option>
-                {categories.map((value) => (
-                  <option key={value} value={value}>
-                    {value}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <MenuFilter
+              label="All categories"
+              value={category || "all"}
+              onChange={(value) => setCategory(value === "all" ? "" : value)}
+              options={[
+                { value: "all", label: "All categories" },
+                ...categories.map((value) => ({ value, label: value })),
+              ]}
+            />
+
+            <MenuFilter
+              label="Sort by price"
+              value={priceOrder || "default"}
+              onChange={(value) => setPriceOrder(value === "default" ? "" : value)}
+              options={[
+                { value: "default", label: "Sort by price" },
+                { value: "low-to-high", label: "Price: Low to High" },
+                { value: "high-to-low", label: "Price: High to Low" },
+              ]}
+            />
 
             <label>
               <span className="sr-only">Filter by location</span>
-              <select
+              <input
+                type="search"
                 value={location}
                 onChange={(event) => setLocation(event.target.value)}
-                className="h-11 w-full rounded-lg border border-white/10 bg-[#0c0e10] px-3 text-sm text-white outline-none focus:border-emerald-500 focus:ring-3 focus:ring-emerald-500/20"
-              >
-                <option value="">All locations</option>
-                {locations.map((value) => (
-                  <option key={value} value={value}>
-                    {value}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label>
-              <span className="sr-only">Sort by price</span>
-              <select
-                value={priceOrder}
-                onChange={(event) => setPriceOrder(event.target.value)}
-                className="h-11 w-full rounded-lg border border-white/10 bg-[#0c0e10] px-3 text-sm text-white outline-none focus:border-emerald-500 focus:ring-3 focus:ring-emerald-500/20"
-              >
-                <option value="">Sort by price</option>
-                <option value="low-to-high">Price: Low to High</option>
-                <option value="high-to-low">Price: High to Low</option>
-              </select>
+                placeholder="Filter by location..."
+                className="h-11 w-full rounded-lg border border-white/10 bg-[#0c0e10] px-3 text-sm text-white outline-none transition placeholder:text-white/40 focus:border-emerald-500 focus:ring-3 focus:ring-emerald-500/20"
+              />
             </label>
           </div>
 

@@ -99,7 +99,7 @@ function HappySmileIcon() {
 
 export default function Hero() {
   return (
-    <section className="relative isolate flex min-h-[100svh] w-full flex-col justify-between overflow-x-clip bg-[#070707] text-white select-none lg:min-h-[calc(100svh-4rem)]">
+    <section className="relative isolate flex min-h-[100svh] w-full flex-col justify-between overflow-x-clip bg-[#fff8ed] text-[#30251f] select-none dark:bg-[#070707] dark:text-white lg:min-h-[calc(100svh-4rem)]">
       {/* Fonts */}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Titan+One&display=swap');
@@ -108,8 +108,8 @@ export default function Hero() {
       `}</style>
 
       {/* Ambient Glow & Gradient Overlays */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_75%_55%,rgba(255,110,15,0.22),transparent_50%)]" />
-      <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-[#070707] via-[#070707]/85 to-transparent lg:block" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_75%_55%,rgba(255,110,15,0.12),transparent_50%)] dark:bg-[radial-gradient(circle_at_75%_55%,rgba(255,110,15,0.22),transparent_50%)]" />
+      <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-[#fff8ed] via-[#fff8ed]/90 to-transparent lg:block dark:from-[#070707] dark:via-[#070707]/85" />
 
       {/* Desktop Full-Bleed Right Pizza Visual */}
       <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[62%] lg:block">
@@ -119,8 +119,8 @@ export default function Hero() {
           className="h-full w-full object-cover object-right"
         />
         {/* Smooth Blending Masks */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#070707] via-[#070707]/40 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#070707] via-transparent to-[#070707]/50" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#fff8ed] via-[#fff8ed]/35 to-transparent dark:from-[#070707] dark:via-[#070707]/40" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#fff8ed]/75 via-transparent to-[#fff8ed]/20 dark:from-[#070707] dark:to-[#070707]/50" />
 
         {/* White Splash Doodles (Desktop) */}
         <svg
@@ -144,10 +144,10 @@ export default function Hero() {
             </div>
             <div>
               <h2 className="text-2xl font-extrabold leading-none tracking-tight sm:text-3xl lg:text-[40px]">
-                <span className="text-white">Pizza </span>
+                <span className="text-[#30251f] dark:text-white">Pizza </span>
                 <span className="text-[#ed101b]">Hub</span>
               </h2>
-              <p className="mt-1 text-xs font-medium tracking-wide text-white/90 sm:text-sm lg:text-[17px]">
+              <p className="mt-1 text-xs font-medium tracking-wide text-[#57483d] sm:text-sm lg:text-[17px] dark:text-white/90">
                 Taste The Happiness
               </p>
               <svg
@@ -165,7 +165,7 @@ export default function Hero() {
 
           {/* Slogan (Scales smoothly on mobile & desktop without colliding) */}
           <div className="-rotate-6 text-right lg:mr-12">
-            <p className="font-script-brush text-2xl font-bold leading-[0.85] text-white sm:text-3xl lg:text-[46px]">
+            <p className="font-script-brush text-2xl font-bold leading-[0.85] text-[#30251f] sm:text-3xl lg:text-[46px] dark:text-white">
               Good Food
             </p>
             <p className="font-script-brush mt-0.5 text-2xl font-bold leading-[0.85] text-[#ffb900] sm:text-3xl lg:text-[48px]">
@@ -201,10 +201,10 @@ export default function Hero() {
 
             {/* "Delicious" Fluid Script */}
             <p
-              className="font-script-brush relative z-20 -mb-4 text-[clamp(2.75rem,7vw,5.5rem)] font-bold leading-none tracking-wide text-white sm:-mb-6 lg:ml-24 lg:-mb-9"
+              className="font-script-brush relative z-20 -mb-4 text-[clamp(2.75rem,7vw,5.5rem)] font-bold leading-none tracking-wide text-[#30251f] sm:-mb-6 lg:ml-24 lg:-mb-9 dark:text-white"
               style={{
                 textShadow:
-                  "0 4px 14px rgba(0,0,0,0.95), 0 0 4px rgba(0,0,0,0.9)",
+                  "0 4px 14px rgba(0,0,0,0.55), 0 0 4px rgba(0,0,0,0.45)",
               }}
             >
               Delicious
@@ -214,7 +214,7 @@ export default function Hero() {
             <h1
               className="font-pizza-heavy relative z-10 -rotate-3 text-[clamp(4.25rem,14vw,9.8rem)] leading-[0.92] tracking-tight text-[#ffb900]"
               style={{
-                textShadow: "4px 6px 0px rgba(0,0,0,0.65)",
+              textShadow: "4px 6px 0px rgba(0,0,0,0.35)",
               }}
             >
               Pizza
@@ -234,7 +234,7 @@ export default function Hero() {
 
             {/* "Makes Everything Better!" */}
             <div className="mt-2 flex flex-wrap items-baseline justify-center gap-x-2.5 lg:justify-start lg:pl-4">
-              <span className="font-script-brush text-[clamp(2rem,5.2vw,3.5rem)] font-semibold leading-tight text-white">
+              <span className="font-script-brush text-[clamp(2rem,5.2vw,3.5rem)] font-semibold leading-tight text-[#30251f] dark:text-white">
                 Makes Everything
               </span>
               <div className="inline-flex flex-col items-center lg:items-start">
@@ -275,7 +275,7 @@ export default function Hero() {
               alt="Delicious cheesy pepperoni pizza"
               className="h-full w-full object-cover object-center"
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070707]/80 via-transparent to-transparent" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#30251f]/45 via-transparent to-transparent dark:from-[#070707]/80" />
           </div>
         </div>
 
@@ -284,7 +284,7 @@ export default function Hero() {
           {/* Feature 1 */}
           <div className="flex flex-col items-center justify-center gap-1.5 px-2 text-center sm:flex-row sm:justify-start sm:gap-3 sm:px-0 sm:pr-6 sm:text-left lg:pr-7">
             <ScooterIcon />
-            <p className="text-xs font-bold leading-tight text-white sm:text-base lg:text-[17px]">
+            <p className="text-xs font-bold leading-tight text-[#30251f] sm:text-base lg:text-[17px] dark:text-white">
               Fast
               <br />
               Delivery
@@ -294,7 +294,7 @@ export default function Hero() {
           {/* Feature 2 */}
           <div className="flex flex-col items-center justify-center gap-1.5 px-2 text-center sm:flex-row sm:justify-start sm:gap-3 sm:px-6 sm:text-left lg:border-l-2 lg:border-[#ffb900] lg:px-7">
             <QualityBadgeIcon />
-            <p className="text-xs font-bold leading-tight text-white sm:text-base lg:text-[17px]">
+            <p className="text-xs font-bold leading-tight text-[#30251f] sm:text-base lg:text-[17px] dark:text-white">
               Best
               <br />
               Quality
@@ -304,7 +304,7 @@ export default function Hero() {
           {/* Feature 3 */}
           <div className="flex flex-col items-center justify-center gap-1.5 px-2 text-center sm:flex-row sm:justify-start sm:gap-3 sm:px-0 sm:pl-6 sm:text-left lg:border-l-2 lg:border-[#ffb900] lg:pl-7">
             <HappySmileIcon />
-            <p className="text-xs font-bold leading-tight text-white sm:text-base lg:text-[17px]">
+            <p className="text-xs font-bold leading-tight text-[#30251f] sm:text-base lg:text-[17px] dark:text-white">
               Happy
               <br />
               Customers
