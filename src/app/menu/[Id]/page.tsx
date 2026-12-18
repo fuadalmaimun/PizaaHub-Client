@@ -52,6 +52,7 @@ export default function MenuItemDetailsPage() {
   const [deliveryDate, setDeliveryDate] = useState(todayDateInputValue);
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [message, setMessage] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<"cod" | "bkash">("cod");
   const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
   const [orderError, setOrderError] = useState<string | null>(null);
   const { data: session, isPending: isSessionPending } =
@@ -199,13 +200,27 @@ export default function MenuItemDetailsPage() {
     setIsSubmittingOrder(true);
     setOrderError(null);
     try {
-      await createCustomerOrder(token, {
+      const created = await createCustomerOrder(token, {
         itemId,
         deliveryDate,
         deliveryAddress: deliveryAddress.trim(),
+        paymentMethod,
         ...(message.trim() ? { message: message.trim() } : {}),
       });
-      toast.success("Order placed successfully.");
+      // bKash order: go to the bKash payment page to finish paying.
+      if (paymentMethod === "bkash" && created.bkashURL) {
+        toast.success("Order placed. Redirecting to bKash...");
+        window.location.href = created.bkashURL;
+        return;
+      }
+      if (paymentMethod === "bkash") {
+        toast.error(
+          created.message ||
+            "Order placed, but bKash payment could not start. Pay from My Orders.",
+        );
+      } else {
+        toast.success("Order placed successfully.");
+      }
       router.push("/dashboard/customer/orders");
     } catch (cause) {
       const errorMessage =
@@ -339,7 +354,7 @@ export default function MenuItemDetailsPage() {
               {canPlaceOrder ? (
                 <>
                   <p className="mt-2 text-sm leading-6 text-white/60">
-                    Food orders do not require online payment.
+                    Pay cash on delivery, or pay now with bKash.
                   </p>
                   {!isOrderFormOpen ? (
                     <Button
@@ -402,6 +417,33 @@ export default function MenuItemDetailsPage() {
                           className="border-white/15 bg-[#090a0b] text-white placeholder:text-white/35"
                         />
                       </div>
+                      <fieldset className="space-y-2">
+                        <legend className="text-sm font-medium text-white/80">
+                          Payment Method
+                        </legend>
+                        <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-white/15 px-3 py-2.5 text-sm text-white/85">
+                          <input
+                            type="radio"
+                            name="paymentMethod"
+                            value="cod"
+                            checked={paymentMethod === "cod"}
+                            onChange={() => setPaymentMethod("cod")}
+                            className="accent-emerald-500"
+                          />
+                          Cash on Delivery
+                        </label>
+                        <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-white/15 px-3 py-2.5 text-sm text-white/85">
+                          <input
+                            type="radio"
+                            name="paymentMethod"
+                            value="bkash"
+                            checked={paymentMethod === "bkash"}
+                            onChange={() => setPaymentMethod("bkash")}
+                            className="accent-pink-500"
+                          />
+                          Pay with bKash
+                        </label>
+                      </fieldset>
                       {orderError && (
                         <p role="alert" className="text-sm text-red-300">
                           {orderError}
@@ -413,7 +455,11 @@ export default function MenuItemDetailsPage() {
                           disabled={isSubmittingOrder}
                           className="flex-1 bg-emerald-600 py-5 text-white hover:bg-emerald-500"
                         >
-                          {isSubmittingOrder ? "Placing order..." : "Place Order"}
+                          {isSubmittingOrder
+                            ? "Placing order..."
+                            : paymentMethod === "bkash"
+                              ? "Place Order & Pay with bKash"
+                              : "Place Order"}
                         </Button>
                         <Button
                           type="button"

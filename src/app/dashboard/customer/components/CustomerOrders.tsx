@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import {
   cancelCustomerOrder,
   getCustomerOrders,
+  payOrderWithBkash,
   type CustomerOrder,
 } from "@/lib/core/server";
 
@@ -160,6 +161,23 @@ export default function CustomerOrders() {
       toast.error(message);
     } finally {
       setIsRefreshing(false);
+    }
+  }
+
+  async function payWithBkash(order: CustomerOrder) {
+    const id = orderId(order);
+    if (!token || !id) {
+      toast.error("Your session token is missing. Please sign in again.");
+      return;
+    }
+    setBusyOrderId(id);
+    try {
+      const { bkashURL } = await payOrderWithBkash(token, id);
+      window.location.href = bkashURL;
+    } catch (cause) {
+      const message = errorMessage(cause, "Could not start bKash payment.");
+      toast.error(message);
+      setBusyOrderId(null);
     }
   }
 
@@ -343,10 +361,23 @@ export default function CustomerOrders() {
                             "Not provided"}
                         </p>
                       </div>
-                      <span
-                        className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${statusStyle(status)}`}
-                      >
-                        {order.status ?? "Status unavailable"}
+                      <span className="flex flex-wrap gap-2">
+                        <span
+                          className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${statusStyle(status)}`}
+                        >
+                          {order.status ?? "Status unavailable"}
+                        </span>
+                        {order.paymentMethod === "bkash" && (
+                          <span
+                            className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
+                              order.paymentStatus === "paid"
+                                ? "bg-emerald-400/10 text-emerald-300"
+                                : "bg-pink-400/10 text-pink-300"
+                            }`}
+                          >
+                            bKash: {order.paymentStatus ?? "unpaid"}
+                          </span>
+                        )}
                       </span>
                     </div>
 
@@ -418,6 +449,21 @@ export default function CustomerOrders() {
                           )}
                         </div>
                       </details>
+
+                      {order.paymentMethod === "bkash" &&
+                        order.paymentStatus !== "paid" &&
+                        status !== "cancelled" && (
+                          <Button
+                            type="button"
+                            disabled={!id || busyOrderId === id}
+                            onClick={() => payWithBkash(order)}
+                            className="bg-pink-600 text-white hover:bg-pink-500"
+                          >
+                            {busyOrderId === id
+                              ? "Opening bKash..."
+                              : "Pay with bKash"}
+                          </Button>
+                        )}
 
                       {status === "pending" && (
                         <Button

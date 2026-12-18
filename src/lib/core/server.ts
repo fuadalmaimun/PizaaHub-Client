@@ -43,6 +43,9 @@ export type CustomerOrder = {
   deliveryDate?: string;
   deliveryAddress?: string;
   message?: string;
+  paymentMethod?: string;
+  paymentStatus?: string;
+  bkashTrxId?: string | null;
   status?: string;
   statusHistory?: Array<{
     status: string;
@@ -57,6 +60,13 @@ export type CustomerOrderInput = {
   itemId: string;
   deliveryDate: string;
   deliveryAddress: string;
+  message?: string;
+  paymentMethod?: "cod" | "bkash";
+};
+
+// What POST /orders returns. bkashURL is set for bKash orders.
+export type CreatedOrder = CustomerOrder & {
+  bkashURL?: string | null;
   message?: string;
 };
 
@@ -502,11 +512,22 @@ export async function getCustomerOrders(
 export async function createCustomerOrder(
   token: string,
   order: CustomerOrderInput,
-) {
+): Promise<CreatedOrder> {
   return request("/orders", token, {
     method: "POST",
     body: order,
-  });
+  }) as Promise<CreatedOrder>;
+}
+
+// Starts (or retries) bKash payment for an unpaid order.
+export async function payOrderWithBkash(
+  token: string,
+  orderId: string,
+): Promise<{ bkashURL: string }> {
+  return request(`/customer/orders/${encodeURIComponent(orderId)}/bkash/pay`, token, {
+    method: "POST",
+    body: {},
+  }) as Promise<{ bkashURL: string }>;
 }
 
 export async function cancelCustomerOrder(token: string, id: string) {
